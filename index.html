@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<!-- © 2026 Andrianna Mitchell. All rights reserved. Synwoven; see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Synwoven · What was once learned is now understood</title>
+<meta name="description" content="Synwoven weaves computer science together: C++, Java, Python, data structures, databases, graphics, security, math and more, in one learning world.">
+<meta name="application-name" content="Synwoven">
+<meta name="apple-mobile-web-app-title" content="Synwoven">
+<meta name="theme-color" content="#070818">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful study arcade, exact like an engineering datasheet
+   IDEA: a handheld game console whose screen is a quiz cartridge
+   PICTURE: the live game screen itself, with a small robot sprite "Bit" reacting
+   COLOUR and TYPE: cobalt housing, white screen, coral accent; Space Grotesk + Inter + JetBrains Mono
+   LAYOUT: title strip with tabs, console screen holds each mode */
+:root{color-scheme:light dark;--bg:light-dark(#1240e0,#0a0d18);--scr:light-dark(#ffffff,#131a2e);--ink:light-dark(#0f1424,#e8ecff);--mut:light-dark(#5a6488,#97a2c8);--zone:light-dark(#eef2ff,#1b2440);--line:light-dark(#d5dcf5,#2a3558);--acc:#ff5a4e;--ok:light-dark(#0f8a5f,#3ad29a);--bad:light-dark(#d33a2e,#ff7a6e);--cob:light-dark(#1240e0,#7d9bff);--hd:"Space Grotesk",Inter,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:var(--hd);line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top .tagline{font-style:italic;letter-spacing:.01em}
+.philosophy{max-width:68ch;line-height:1.6;color:var(--ink)}.philosophy.sig{color:var(--mut)}
+.linkish{background:none;border:0;padding:0;color:#a5f3fc;text-decoration:underline;font:inherit;cursor:pointer}
+/* ---------- road scene (question screen) ---------- */
+#vGame{margin:calc(-1 * clamp(16px,3vw,32px));border-radius:27px;overflow:hidden;isolation:isolate;padding-bottom:64px;position:relative;
+  background:linear-gradient(180deg,#6cbf4a 0,#5fb043 60%,#4f9d38 100%);min-height:620px}
+#vGame[data-region="5"]{background:linear-gradient(180deg,#5b5040,#4a4134 70%,#3a3229)}
+#vGame::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(#3f8a2c 1.2px,transparent 1.6px),radial-gradient(#8fd96a 1px,transparent 1.4px);background-size:34px 34px,46px 46px;background-position:0 0,17px 23px}
+#vGame>*{position:relative}
+#vGame .hud{margin:0;padding:10px clamp(14px,3vw,28px);color:#fff4dc;background:repeating-linear-gradient(90deg,#00000000 0 46px,#0000001a 46px 48px),linear-gradient(#8a5a2b,#6e4521);border-bottom:4px solid #4a2e15;box-shadow:0 3px 0 #b07a44 inset}
+#vGame .hud em{color:#f3d9a8}#vGame .hud .note{color:#ffe9b8}
+#vGame .hud .ghost{background:#5a3818;border:2px solid #f3d9a8;color:#fff4dc}
+.roadscene{height:230px;position:relative;overflow:hidden}
+.roadscene svg{display:block;width:100%;height:100%}
+.roadsay{position:absolute;top:18px;transform:translateX(-50%);transition:left .7s ease-in-out;pointer-events:none;z-index:2}
+.roadsay .say{margin:0;padding:6px 12px;background:#fffaf0;color:#3b2412;border:2px solid #3b2412;border-radius:14px;font-size:13.5px;font-weight:800;white-space:nowrap;box-shadow:0 3px 0 #3b2412;min-height:0;position:relative}
+.roadsay .say:empty{display:none}
+.roadsay .say::after{content:"";position:absolute;left:50%;bottom:-9px;width:12px;height:12px;margin-left:-6px;background:#fffaf0;border-right:2px solid #3b2412;border-bottom:2px solid #3b2412;transform:rotate(45deg)}
+#rdHero{transition:transform .7s ease-in-out}
+#rdHero.walk .rdbob{animation:rdwalk .35s ease-in-out 2}
+#rdHero.hop .rdbob{animation:rdhop .5s ease-out}
+#rdHero.oops .rdbob{animation:rdoops .45s ease-in-out}
+@keyframes rdwalk{50%{transform:translateY(-3px)}}
+@keyframes rdhop{40%{transform:translateY(-18px)}}
+@keyframes rdoops{20%{transform:translateX(-4px) rotate(-6deg)}60%{transform:translateX(4px) rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){#rdHero,.roadsay{transition:none}#rdHero .rdbob{animation:none!important}}
+.rdflag .rdf{fill:#f4f1e8;stroke:#8a8070;stroke-width:1.2}
+.rdflag .rdm{font-size:9px;font-weight:900;fill:#fff}
+.rdflag.cur .rdf{fill:#ffd34d;stroke:#8a6a12}
+.rdflag.ok .rdf{fill:#3ba55c;stroke:#1f6b37}.rdflag.bad .rdf{fill:#d6453b;stroke:#8f241c}.rdflag.done .rdf{fill:#8aa0c8;stroke:#4a5a7a}
+#vGame .bar{margin:0;height:6px;border-radius:0;background:#4a2e15}
+#vGame .bar i{background:linear-gradient(90deg,#ffd34d,#ff9f43)!important}
+#vGame .qwrap{display:block;max-width:880px;margin:18px auto 0;width:calc(100% - 2*clamp(12px,3vw,28px));
+  background:linear-gradient(#22302a,#1b2620);border:10px solid #8a5a2b;border-radius:12px;padding:clamp(16px,2.6vw,26px);
+  box-shadow:0 0 0 2px #4a2e15,inset 0 0 0 2px #4a2e15,0 14px 26px rgba(0,0,0,.35)}
+#vGame .qwrap::before,#vGame .qwrap::after{content:"";position:absolute;bottom:-58px;width:16px;height:50px;background:linear-gradient(90deg,#6e4521,#8a5a2b 40%,#6e4521);border:2px solid #4a2e15;border-top:0;border-radius:0 0 4px 4px;z-index:-1}
+#vGame .qwrap::before{left:14%}#vGame .qwrap::after{right:14%}
+#vGame .qwrap .bot{display:none}
+#vGame .tag{background:#c58b4a;color:#3b2412;border:2px solid #6b4422;font-weight:800}
+#vGame .q{color:#f6f1e4}
+#vGame .exp{background:rgba(255,255,255,.06);border-left-color:#ffd34d}
+@media (max-width:600px){.roadscene{height:180px}#vGame{min-height:560px}#vGame .hud{gap:4px 12px;padding:8px 14px}#vGame .hud .st{gap:4px 12px}}
+/* ---------- world map ---------- */
+.wmh2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wmframe{position:relative;border:5px solid #6b4a2b;border-radius:20px;overflow:hidden;background:#7cc650;box-shadow:0 0 0 2px #c79a5b inset,0 18px 40px rgba(0,0,0,.45)}
+.wmscroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.wmmap{position:relative;width:100%;aspect-ratio:1600/1000}
+.wmsvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wmrib text{font:400 25px 'Lilita One','Space Grotesk',system-ui,sans-serif;fill:#fff;letter-spacing:.5px;paint-order:stroke;stroke:#0005;stroke-width:3px}
+.wmbanner{position:absolute;z-index:3;top:8px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;padding:3px 26px 5px;background:linear-gradient(#d8463a,#b4302a);border:3px solid #7a1f1a;border-radius:6px;box-shadow:0 6px 14px rgba(0,0,0,.35);color:#fff;white-space:nowrap}
+.wmbanner::before,.wmbanner::after{content:"";position:absolute;top:8px;width:22px;height:100%;background:#9c2a24;z-index:-1;border:3px solid #7a1f1a}
+.wmbanner::before{left:-18px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}.wmbanner::after{right:-18px;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
+.wmbanner b{display:block;font:400 21px/1.1 'Lilita One','Space Grotesk',system-ui,sans-serif;letter-spacing:.6px;color:#ffe9a8;text-shadow:0 2px 0 #7a1f1a}
+.wmbanner .kv{margin:2px 0 0;gap:2px 12px;justify-content:center;font-size:12.5px;font-weight:700}
+.wmbanner .kv em{color:#ffd9cf;font-weight:600}
+.wmn{position:absolute;z-index:1;width:112px;margin-left:-56px;transform:translateY(-54px);background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;cursor:pointer;font:inherit;color:#3b2412}
+.wmn .wmico{width:48px;height:60px;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));transition:transform .15s}
+.wmn.gate{transform:translateY(-68px)}.wmn.gate .wmico{width:56px;height:70px}
+.wmn.final{transform:translateY(-82px)}.wmn.final .wmico{width:92px;height:84px}
+.wmn:hover .wmico,.wmn:focus-visible .wmico{transform:translateY(-4px) scale(1.06)}
+.wmn:focus-visible{outline:none}.wmn:focus-visible .wmsign{outline:3px solid #fff;outline-offset:2px}
+.wmsign{margin-top:2px;max-width:112px;padding:2px 8px 3px;border-radius:7px;background:#f6e4b8;border:2px solid #7a5230;font-size:11.5px;font-weight:800;line-height:1.15;text-align:center;box-shadow:0 2px 0 #7a5230}
+.wmsign em{display:block;font-style:normal;color:#d08a00;font-size:11px;letter-spacing:1px;line-height:1}
+.wmn.locked .wmsign{background:#d7d9de;border-color:#7d828c;color:#4b5059;box-shadow:0 2px 0 #7d828c}
+.wmn.done .wmsign{background:#ffe08a;border-color:#a8641a}
+.wmglow{position:absolute;left:50%;top:44px;width:84px;height:30px;margin-left:-42px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,120,.95),rgba(255,236,120,0));opacity:0;pointer-events:none}
+.wmn.gate .wmglow{top:54px}.wmn.final .wmglow{top:66px;width:130px;margin-left:-65px}
+.wmn.sel .wmglow{opacity:1}
+.wmhere{position:absolute;top:-26px;left:50%;width:26px;height:26px;margin-left:-13px;animation:wmbob 1.1s ease-in-out infinite}
+.wmhere svg{width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+@keyframes wmbob{50%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.wmhere{animation:none}}
+.wmpanel{position:absolute;z-index:4;top:74px;right:14px;width:340px;max-height:calc(100% - 100px);overflow:auto;background:linear-gradient(#fbf1d8,#f1dfb4);color:#3b2412;border:4px solid #7a5230;border-radius:14px;padding:14px 16px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.wmframe.pleft .wmpanel{right:auto;left:14px}
+.wmclose{position:absolute;top:6px;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:none;color:#7a5230;font-size:24px;line-height:1;cursor:pointer}
+.wmclose:hover{background:#0001}
+.wmcap{margin:0;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9a5b2a}
+.wmtitle{margin:2px 0 4px;font:400 24px/1.15 'Lilita One','Space Grotesk',system-ui,sans-serif;color:#5a2d12;letter-spacing:.3px;padding-right:24px}
+.wmdesc{margin:0 0 8px;font-size:13px;color:#5b4330}
+.wmtaunt{margin:0 0 6px;font-style:italic;font-weight:600;color:#8f241c}
+.wmlv{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12.5px;color:#5b4330;font-weight:600}
+.wmlv span{background:#5a2d12;color:#ffe08a;border-radius:6px;padding:2px 7px;font-weight:800}
+.wmq{display:flex;align-items:center;gap:10px;margin:7px 0;padding:9px 10px;background:#fffaf0;border:2px solid #d9bf8c;border-radius:12px}
+.wmq.done{background:#fff3c4;border-color:#d4a23c}
+.wmq.locked{opacity:.75;background:#efe6d2}
+.wmqi{font-size:24px;width:30px;text-align:center;flex:none}
+.wmqt{flex:1;min-width:0}.wmqt b{display:block;font-size:14px;color:#3b2412}
+.wmqt small{display:block;font-size:12px;color:#6b5240;margin-top:1px}.wmqt small.why{color:#9a5b2a;font-weight:700}
+.wmq.done small.why{color:#a8641a}
+.wmqr{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+.wmxp{font-size:11px;font-weight:800;color:#7a5a12;background:#ffe08a;border:1.5px solid #c9a227;border-radius:999px;padding:1px 7px}
+.wmgo{min-width:72px;min-height:38px;padding:6px 12px;border-radius:10px;border:0;border-bottom:4px solid #2c7a35;background:linear-gradient(#5cc75f,#3fa34d);color:#fff;font:400 16px 'Lilita One','Space Grotesk',system-ui,sans-serif;letter-spacing:.4px;cursor:pointer;text-shadow:0 1px 0 #1f5a26}
+.wmgo:hover{filter:brightness(1.08)}.wmgo:active{transform:translateY(2px);border-bottom-width:2px}
+.wmgo:disabled{background:#b9b2a3;border-bottom-color:#8e8778;cursor:not-allowed;text-shadow:none}
+.wmq.done .wmgo{background:linear-gradient(#f0b43c,#d18a1c);border-bottom-color:#9a5f0e}
+#wmFinal{background:linear-gradient(#e0574b,#b8352b);border-bottom-color:#7a1f1a}
+.wmx{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.wmlink{min-height:36px;padding:6px 12px;border-radius:10px;border:2px solid #7a5230;background:#f6e4b8;color:#3b2412;font-weight:700;font-size:13px;cursor:pointer}
+.wmlink:hover{background:#fff1cc}
+.wmreq{list-style:none;padding:0;margin:4px 0 6px;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:13px;color:#6b5240;font-weight:600}
+.wmreq li.ok{color:#2c7a35}
+.wmup{display:none;margin-top:8px}
+.wmhint{margin:10px 2px 0}
+@media (max-width:860px){
+  .wmmap{width:1120px}
+  .wmbanner{position:sticky;left:0;transform:none;margin:8px auto -2px;width:max-content;max-width:calc(100% - 50px);white-space:normal}
+  .wmbanner b{font-size:19px}
+  .wmbanner .kv{font-size:11.5px;gap:0 10px}
+  .wmpanel{position:static;width:auto;max-height:none;border-width:4px 0 0;border-radius:0;box-shadow:none;scroll-margin-top:10px}
+  .wmup{display:inline-flex}
+  .wmframe{background:#f1dfb4}
+}
+</style>
+</head>
+<body>
+<div class="bubbles" aria-hidden="true"><span class="bubble" style="--s:90px;--x:19%;--d:38s;--dl:-3s;--dx:-51px;--y:73%;--h:48deg"></span><span class="bubble" style="--s:90px;--x:74%;--d:27s;--dl:-16s;--dx:-33px;--y:9%;--h:44deg"></span><span class="bubble" style="--s:120px;--x:53%;--d:28s;--dl:-7s;--dx:-49px;--y:75%;--h:217deg"></span><span class="bubble" style="--s:28px;--x:72%;--d:29s;--dl:-7s;--dx:20px;--y:85%;--h:298deg"></span><span class="bubble" style="--s:28px;--x:73%;--d:44s;--dl:-25s;--dx:-54px;--y:33%;--h:23deg"></span><span class="bubble" style="--s:44px;--x:37%;--d:39s;--dl:-9s;--dx:9px;--y:20%;--h:292deg"></span><span class="bubble" style="--s:70px;--x:71%;--d:47s;--dl:-11s;--dx:-47px;--y:79%;--h:292deg"></span><span class="bubble" style="--s:56px;--x:47%;--d:29s;--dl:-17s;--dx:31px;--y:13%;--h:288deg"></span><span class="bubble" style="--s:28px;--x:79%;--d:32s;--dl:-31s;--dx:27px;--y:73%;--h:218deg"></span><span class="bubble" style="--s:90px;--x:59%;--d:44s;--dl:-29s;--dx:-14px;--y:43%;--h:127deg"></span><span class="bubble" style="--s:44px;--x:89%;--d:33s;--dl:-5s;--dx:13px;--y:43%;--h:268deg"></span><span class="bubble" style="--s:150px;--x:43%;--d:40s;--dl:-18s;--dx:17px;--y:14%;--h:60deg"></span><span class="bubble" style="--s:120px;--x:21%;--d:36s;--dl:-9s;--dx:59px;--y:67%;--h:215deg"></span><span class="bubble" style="--s:28px;--x:85%;--d:28s;--dl:-24s;--dx:11px;--y:78%;--h:160deg"></span></div>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding:22px max(4vw,16px) 14px;color:#fff;max-width:1100px;margin:auto}
+.top h1{font-size:clamp(30px,5vw,44px)}
+.top p{margin:4px 0 0;opacity:.85;font-size:15px}
+.sync{display:inline-flex;align-items:center;gap:8px;margin-top:8px!important;font-size:13px!important;font-weight:600;background:rgba(255,255,255,.14);padding:4px 12px;border-radius:999px}
+.sync i{width:8px;height:8px;border-radius:50%;background:#ffd166}.sync.ok i{background:#7dfcc8}.sync.off i{background:#c9d2f2}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;background:rgba(255,255,255,.14);padding:5px;border-radius:14px}
+.tabs button{border:0;background:none;color:#fff;padding:9px 14px;border-radius:10px;min-height:44px;font-weight:600}
+.tabs button[aria-selected=true]{background:#fff;color:#1240e0}
+</style>
+<header class="top">
+  <div class="hero" aria-hidden="true"><span class="bubble"></span><span class="bubble"></span><span class="bubble"></span></div>
+  <div><h1>Synwoven</h1><p class="tagline">What was once learned is now understood.</p><p class="sync off" id="sync"><i></i><span id="syncTxt">Saved on this device</span></p></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="play" aria-selected="true">Play</button>
+    <button role="tab" data-tab="map" aria-selected="false">World map</button>
+    <button role="tab" data-tab="tree" aria-selected="false">Skill tree</button>
+    <button role="tab" data-tab="labs" aria-selected="false">Labs</button>
+    <button role="tab" data-tab="journal" aria-selected="false">Mistakes</button>
+    <button role="tab" data-tab="interview" aria-selected="false">Interview prep</button>
+    <button role="tab" data-tab="vocab" aria-selected="false">Vocabulary</button>
+    <button role="tab" data-tab="study" aria-selected="false">Study deck</button>
+    <button role="tab" data-tab="mine" aria-selected="false">My questions</button>
+  </nav>
+</header>
+
+<style>
+.console{max-width:1100px;margin:0 auto 40px;padding:0 max(4vw,16px)}
+.shell{background:light-dark(#0d2fb0,#060914);border-radius:28px;padding:clamp(8px,2vw,18px);box-shadow:0 18px 0 light-dark(#0a2490,#03050b),0 30px 60px rgba(0,0,0,.3)}
+.screen{background:var(--scr);border-radius:18px;padding:clamp(16px,3vw,32px);min-height:520px;border:2px solid light-dark(#0a2490,#22305a)}
+.h2{font-size:28px;margin-bottom:6px}
+.lbl{font-size:14px;color:var(--mut);font-weight:600;margin:0 0 8px}
+.note{color:var(--mut);font-size:14px}
+.intro{margin:0 0 16px}
+.daily{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;background:var(--cob);color:#fff;border-radius:16px;padding:16px 20px;margin-bottom:22px}
+.daily h3{font-size:20px}.daily p{margin:2px 0 0;font-size:14px;opacity:.9}
+.daily .btn{box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin-bottom:22px}
+.cat{text-align:left;border:2px solid var(--line);background:var(--zone);border-radius:14px;padding:12px 14px;min-height:44px;transition:border-color .15s,transform .15s}
+.cat{position:relative;padding-right:40px!important}
+.cat::after{content:"";position:absolute;top:12px;right:12px;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:var(--scr)}
+.cat[aria-pressed=true]{border-color:var(--cob);background:light-dark(#dfe7ff,#1d2b58)}
+.cat[aria-pressed=true]::after{border-color:var(--cob);background:var(--cob) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 6.5' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.cat[aria-pressed=false]{opacity:.72}
+.selnote{font-weight:600;font-size:14px;margin:0 0 12px;color:var(--cob)}
+.cat:hover{transform:translateY(-2px)}
+.cat b{display:block;font-family:var(--hd);font-size:17px;line-height:1.25}
+.cat small{display:block;color:var(--mut);font-size:13px;line-height:1.35;margin:2px 0 8px}
+.cat .m{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-bottom:4px}
+.meter{display:block;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.opts{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:flex-end;margin-bottom:22px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--zone);padding:4px;border-radius:12px}
+.seg button{border:0;background:none;padding:8px 13px;border-radius:9px;min-height:40px;font-weight:600;color:var(--mut)}
+.seg button:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.seg .cnt{font-size:12px;font-weight:600;color:var(--mut);margin-left:2px}
+.seg button[aria-pressed=true]{background:var(--scr);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.go{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{border:0;background:var(--acc);color:#fff;font-weight:700;font-family:var(--hd);font-size:18px;padding:13px 26px;border-radius:14px;min-height:50px;box-shadow:0 5px 0 #c43a30}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c43a30}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.alt{background:var(--zone);color:var(--ink);box-shadow:0 5px 0 var(--line)}
+.ghost{border:2px solid var(--line);background:none;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:600}
+</style>
+<main class="console"><div class="shell"><div class="screen">
+
+<section id="vStart">
+  <div class="daily">
+    <div><h3>Daily challenge</h3><p id="dailyTxt"></p></div>
+    <button class="btn" id="bDaily">Play today's 5</button>
+  </div>
+  <div class="daily bossb">
+    <div><h3>Final boss: build a complete software system</h3><p>Ten steps from architecture to defending your design. Land 8 hits before you lose 3 lives.</p></div>
+    <button class="btn" id="bBoss">Fight the boss</button>
+  </div>
+  <h2 class="h2">Pick your topics</h2>
+  <p class="note intro">The glowing bars show your mastery progress in each topic. Items move from Learning to Practiced, Proficient and Mastered as you keep answering them correctly over days and weeks. Progress is saved in this browser.</p>
+  <p class="selnote" id="selNote"></p>
+  <div class="cats" id="cats"></div>
+  <div class="opts">
+    <div><p class="lbl">Question types</p><div class="seg" id="sTypes"></div><p class="note" id="typeNote" style="margin:6px 0 0;min-height:0"></p></div>
+    <div><p class="lbl">Difficulty</p><div class="seg" id="sDiff"></div></div>
+    <div><p class="lbl">Questions</p><div class="seg" id="sLen"></div></div>
+    <div><p class="lbl">Mode</p><div class="seg" id="sMode"></div></div>
+    <div><p class="lbl">Order</p><div class="seg" id="sOrder"></div></div>
+    <div><p class="lbl">Timer</p><div class="seg" id="sTime"></div></div>
+  </div>
+  <div class="go">
+    <button class="btn" id="bStart">Start quest</button>
+    <button class="ghost" id="bAll">Clear topics</button>
+    <span class="note" id="poolNote"></span>
+  </div>
+</section>
+
+<style>
+.hud{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin-bottom:14px;font-weight:600}
+.hud .st{display:flex;gap:16px;flex-wrap:wrap}
+.hud .st span{white-space:nowrap}.hud em{font-style:normal;color:var(--mut);font-weight:500;margin-right:4px}
+.bar{height:8px;background:var(--zone);border-radius:9px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;width:0;background:var(--cob);transition:width .3s}
+.bar.t i{background:var(--acc);transition:width .1s linear}
+.qwrap{display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;align-items:start}
+.bot svg{width:96px;height:96px;display:block}
+.say{margin-top:6px;font-size:13px;font-weight:600;text-align:center;color:var(--mut);min-height:20px}
+.tag{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--cob);background:var(--zone);border-radius:999px;padding:4px 12px;margin-bottom:10px}
+.q{font-family:var(--hd);font-size:clamp(20px,2.6vw,26px);font-weight:600;margin:0 0 14px;line-height:1.25}
+pre.code{background:#0f1424;color:#e6ebff;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.5;margin:0 0 16px;overflow-x:auto}
+.ans{display:grid;gap:10px}
+.ans>button{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--scr);border-radius:14px;padding:12px 14px;min-height:56px;transition:border-color .15s,background .15s}
+.ans>button:hover:not(:disabled){border-color:var(--cob)}
+.k{width:32px;height:32px;border-radius:9px;background:var(--zone);display:grid;place-items:center;font-weight:700;font-size:14px}
+.ok{border-color:var(--ok)!important;background:light-dark(#e6f7ef,#0f3027)!important}
+.bad{border-color:var(--bad)!important;background:light-dark(#fdeceb,#3a1a1a)!important}
+.pick{border-color:var(--cob)!important;background:light-dark(#dfe7ff,#1d2b58)!important}
+button:disabled{cursor:default}
+.lines{background:#0f1424;border-radius:12px;padding:8px;display:grid;gap:2px;overflow-x:auto}
+.lines button{display:grid;grid-template-columns:2.4em max-content;gap:10px;text-align:left;border:2px solid transparent;background:none;color:#e6ebff;border-radius:8px;padding:7px 10px;min-height:40px;font:14px/1.4 "JetBrains Mono",ui-monospace,monospace;white-space:pre}
+.lines button:hover:not(:disabled){background:#1d2742;border-color:#3b4a78}
+.lines .n{color:#7d89b3;text-align:right}
+.lines .ok{background:#0f3027!important;border-color:#3ad29a!important}
+.lines .bad{background:#3a1a1a!important;border-color:#ff7a6e!important}
+.lines .pick{background:#1d2b58!important;border-color:#7d9bff!important}
+.seq{list-style:none;margin:6px 0 10px;padding:12px;display:grid;gap:6px;border:2px dashed var(--line);border-radius:14px;min-height:64px}
+.seq .ph{color:var(--mut);font-size:14px;align-self:center}
+.seq button,.chips button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:2px solid var(--line);background:var(--scr);border-radius:12px;padding:8px 12px;min-height:46px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chips button{width:auto;background:var(--zone);font-weight:600}
+.chips button.used{opacity:.35}
+.sol{margin:8px 0 0;padding-left:1.4em}
+.exp{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--zone);border-left:5px solid var(--cob)}
+.exp b{font-family:var(--hd)}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:16px}
+@media(max-width:600px){.qwrap{grid-template-columns:1fr}.bot{display:flex;align-items:center;gap:10px}.bot svg{width:56px;height:56px}.say{text-align:left;margin:0}}
+</style>
+<section id="vGame" hidden>
+  <div class="hud">
+    <span id="hProg"></span>
+    <div class="st"><span id="hExam" class="note"></span><span id="hBoss" hidden></span><span id="hS1"><em>Score</em><b id="hScore">0</b></span><span id="hS2"><em>Streak</em><b id="hStreak">0</b></span><span id="hTimeW"><em>Time</em><b id="hTime">20</b>s</span></div>
+    <button class="ghost" id="bQuit">End game</button>
+  </div>
+  <div class="roadscene" id="roadScene"><svg id="roadSvg" aria-hidden="true" preserveAspectRatio="none"></svg><div class="roadsay" id="roadSay" aria-live="polite"></div></div>
+  <div class="bar" id="pBar"><i></i></div>
+  <div class="qwrap">
+    <div class="bot">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <line x1="50" y1="6" x2="50" y2="20" stroke="var(--mut)" stroke-width="4"/>
+        <circle cx="50" cy="6" r="5" fill="var(--acc)"/>
+        <rect x="14" y="20" width="72" height="62" rx="18" fill="var(--cob)"/>
+        <rect x="14" y="70" width="72" height="12" rx="6" fill="#000" opacity=".15"/>
+        <rect x="22" y="28" width="56" height="38" rx="10" fill="#0f1424"/>
+        <rect x="24" y="24" width="40" height="4" rx="2" fill="#fff" opacity=".35"/>
+        <g id="eyes" fill="#7dfcc8"><rect x="34" y="38" width="8" height="10" rx="3"/><rect x="58" y="38" width="8" height="10" rx="3"/></g>
+        <path id="mouth" d="M38 56 Q50 60 62 56" stroke="#7dfcc8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <rect x="6" y="42" width="8" height="18" rx="4" fill="var(--acc)"/><rect x="86" y="42" width="8" height="18" rx="4" fill="var(--acc)"/>
+      </svg>
+      <div class="say" id="say"></div>
+    </div>
+    <div>
+      <div class="tag" id="qTag"></div>
+      <p class="q" id="qText"></p>
+      <pre class="code" id="qCode" hidden></pre>
+      <div class="ans" id="ans"></div>
+      <div class="exp" id="exp" hidden></div>
+      <div class="row" id="nextRow" hidden><span class="note">Press Enter or tap Next</span><button class="btn" id="bNext">Next</button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px}
+.big{font-family:var(--hd);font-size:clamp(52px,9vw,84px);font-weight:700;line-height:1;color:var(--cob)}
+.kv{display:flex;flex-wrap:wrap;gap:10px 22px;margin:14px 0 20px;font-weight:600}
+.kv em{font-style:normal;color:var(--mut);font-weight:500;margin-right:4px}
+.cr{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;margin-bottom:8px}
+.cr span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.list details{border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;background:var(--scr)}
+.list summary{cursor:pointer;font-weight:600;min-height:28px}
+.list summary small{color:var(--mut);font-weight:500;margin-left:6px}
+.list p{margin:8px 0 0}
+.list .lines{margin-top:8px}
+.list .lines div{display:grid;grid-template-columns:2.4em max-content;gap:10px;color:#e6ebff;padding:4px 10px;border-radius:6px;font:14px/1.4 "JetBrains Mono",ui-monospace,monospace;white-space:pre}
+.list .lines .hit{background:#3a1a1a;outline:2px solid #ff7a6e}
+.right{color:var(--ok);font-weight:700}.wrong{color:var(--bad);font-weight:600}
+.mk{font-size:13px;font-weight:700;margin-right:8px}
+@media(max-width:700px){.end{grid-template-columns:1fr}}
+</style>
+<section id="vEnd" hidden>
+  <div class="end">
+    <div>
+      <p class="lbl" id="eTitle">Final score</p>
+      <div class="big" id="eScore">0</div>
+      <div class="kv" id="eKv"></div>
+      <div class="go"><button class="btn" id="bAgain">Play again</button><button class="btn alt" id="bMissed">Retry missed</button><button class="btn" id="bMap" hidden>Back to the map</button><button class="ghost" id="bMenu">Topics</button></div>
+    </div>
+    <div><p class="lbl">Accuracy by topic</p><div id="eCats"></div></div>
+  </div>
+  <div class="list" id="eList" style="margin-top:22px"></div>
+</section>
+
+<style>
+.bar2{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center}
+input[type=search],input[type=text],input[type=number],select,textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--scr);color:var(--ink);min-height:44px;width:100%}
+.bar2 input{flex:1 1 220px;width:auto}.bar2 select{width:auto}
+textarea{resize:vertical;line-height:1.5}
+</style>
+<section id="vStudy" hidden>
+  <h2 class="h2">Study deck</h2>
+  <p class="note intro">Every question with its answer and explanation, including spot-the-bug puzzles and your own questions.</p>
+  <div class="bar2"><input id="dq" type="search" placeholder="Search questions" aria-label="Search questions"><select id="dc" aria-label="Topic"></select></div>
+  <p class="note" id="dn"></p>
+  <div class="list" id="deck"></div>
+</section>
+
+<style>
+.gl h3{font-size:20px;margin:22px 0 8px;color:var(--cob)}
+.gl dl{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);margin:0;border-top:2px solid var(--line)}
+.gl dt,.gl dd{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}
+.gl dt{font-weight:700;font-family:var(--hd);padding-right:14px}
+.fc{display:grid;place-items:center;text-align:center;width:100%;min-height:280px;border:2px solid var(--line);border-radius:20px;background:var(--zone);padding:28px;margin:6px 0 14px;transition:background .2s}
+.fc.flipped{border-color:var(--cob)}
+.fc .side{font-size:13px;font-weight:600;color:var(--mut);display:block;margin-bottom:10px}
+.fc .term{font-family:var(--hd);font-size:clamp(28px,5vw,44px);font-weight:700;line-height:1.1}
+.fc .def{font-size:clamp(18px,2.4vw,22px);max-width:36em;line-height:1.45}
+.mt{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:12px}
+.mt>div{display:grid;gap:8px;align-content:start}
+.mt button{text-align:left;border:2px solid var(--line);background:var(--zone);border-radius:12px;padding:10px 14px;min-height:52px;font-size:15px;line-height:1.35;transition:background .15s,border-color .15s,opacity .3s}
+.mt .t{font-family:var(--hd);font-weight:700;font-size:16px}
+.mt button.sel{border-color:var(--cob);background:light-dark(#dfe7ff,#1d2b58)}
+.mt button.done{opacity:.45}
+.mhud{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:600}
+@media(max-width:600px){.gl dl{grid-template-columns:1fr}.gl dt{border:0;padding-bottom:0}.mt button{font-size:14px;padding:8px 10px}}
+</style>
+<section id="vVocab" hidden>
+  <h2 class="h2">Vocabulary</h2>
+  <p class="note intro">Key terms from every topic. Read the glossary, flip flashcards, or race the clock in the matching game.</p>
+  <div class="bar2"><input id="vq" type="search" placeholder="Search terms" aria-label="Search terms"><select id="vc" aria-label="Topic"></select><div class="seg" id="sVview"></div></div>
+  <p class="note" id="vn"></p>
+  <div id="vBody"></div>
+</section>
+
+<style>
+.iv{border:2px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,24px);background:var(--zone)}
+.iv .q{font-size:clamp(22px,3vw,30px);margin:6px 0 14px}
+.iv textarea{min-height:140px;background:var(--scr)}
+.kp{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.kp label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--scr);cursor:pointer;min-height:44px}
+.kp input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--ok)}
+.model{background:var(--scr);border-left:5px solid var(--cob);border-radius:10px;padding:12px 14px;margin-top:10px}
+</style>
+<section id="vInterview" hidden>
+  <h2 class="h2">Interview prep</h2>
+  <p class="note intro">Answer out loud or type your answer, then reveal the key points and check off the ones you covered.</p>
+  <div class="bar2"><select id="ic" aria-label="Topic"></select><span class="note" id="iStat"></span></div>
+  <div class="iv">
+    <div class="tag" id="iTag"></div>
+    <p class="q" id="iQ"></p>
+    <textarea id="iA" placeholder="Your answer (optional). Talking it through out loud works too." aria-label="Your answer"></textarea>
+    <div class="row"><button class="btn" id="iReveal">Reveal key points</button><button class="ghost" id="iNext">Next prompt</button></div>
+    <div id="iOut" hidden>
+      <p class="lbl" style="margin-top:18px" id="iScore"></p>
+      <ul class="kp" id="iKp"></ul>
+      <p class="lbl">Model answer</p>
+      <div class="model" id="iModel"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.forms{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{border:2px solid var(--line);border-radius:16px;padding:18px;background:var(--zone)}
+.card h3{font-size:20px;margin-bottom:12px}
+.f{display:grid;gap:4px;margin-bottom:10px}
+.f label{font-size:14px;font-weight:600;color:var(--mut)}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mine-list .item{display:flex;gap:10px;justify-content:space-between;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px;background:var(--scr)}
+.msg{font-size:14px;font-weight:600;color:var(--ok);min-height:20px;margin:6px 0 0}
+@media(max-width:760px){.forms{grid-template-columns:1fr}}
+</style>
+<section id="vMine" hidden>
+  <h2 class="h2">My questions</h2>
+  <p class="note intro">Add questions and vocabulary from your own lectures. They join the game, study deck and flashcards right away, and are saved in this browser.</p>
+  <div class="forms">
+    <form class="card" id="fQ">
+      <h3>Add a question</h3>
+      <div class="f2"><div class="f"><label for="qC">Topic</label><select id="qC"></select></div><div class="f"><label for="qD">Difficulty</label><select id="qD"><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select></div></div>
+      <div class="f"><label for="qQ">Question</label><textarea id="qQ" rows="2" required></textarea></div>
+      <div class="f"><label for="qCode2">Code snippet (optional)</label><textarea id="qCode2" rows="3" style="font-family:'JetBrains Mono',monospace;font-size:14px"></textarea></div>
+      <div class="f"><label for="qA">Correct answer</label><input type="text" id="qA" required></div>
+      <div class="f2"><div class="f"><label for="qW1">Wrong answer 1</label><input type="text" id="qW1" required></div><div class="f"><label for="qW2">Wrong answer 2</label><input type="text" id="qW2"></div></div>
+      <div class="f"><label for="qW3">Wrong answer 3</label><input type="text" id="qW3"></div>
+      <div class="f"><label for="qE">Explanation</label><textarea id="qE" rows="2"></textarea></div>
+      <button class="btn" type="submit">Add question</button><p class="msg" id="qMsg"></p>
+    </form>
+    <div style="display:grid;gap:18px">
+      <form class="card" id="fV">
+        <h3>Add a vocabulary term</h3>
+        <div class="f"><label for="vC2">Topic</label><select id="vC2"></select></div>
+        <div class="f"><label for="vT">Term</label><input type="text" id="vT" required></div>
+        <div class="f"><label for="vD">Definition</label><textarea id="vD" rows="2" required></textarea></div>
+        <button class="btn" type="submit">Add term</button><p class="msg" id="vMsg"></p>
+      </form>
+      <div class="card">
+        <h3>Move your progress</h3>
+        <p class="note" style="margin:0 0 10px" id="xfNote">Your progress is saved in this browser. To continue on another device, copy this code here and import it there. Both devices' progress is merged.</p>
+        <textarea id="xf" rows="3" aria-label="Progress code" placeholder="Progress code appears here, or paste one to import"></textarea>
+        <div class="go" style="margin-top:10px"><button class="ghost" id="xfCopy">Copy progress code</button><button class="ghost" id="xfImp">Import pasted code</button></div>
+        <p class="msg" id="xfMsg"></p>
+      </div>
+      <div class="card">
+        <h3>Back up or move your additions</h3>
+        <p class="note" style="margin:0 0 10px">Copy the backup text and keep it somewhere safe. Paste it here in another browser to restore.</p>
+        <textarea id="bk" rows="4" aria-label="Backup text" placeholder="Backup text appears here, or paste one to import"></textarea>
+        <div class="go" style="margin-top:10px"><button class="ghost" id="bkCopy">Copy backup</button><button class="ghost" id="bkImp">Import pasted backup</button></div>
+        <p class="msg" id="bkMsg"></p>
+      </div>
+    </div>
+  </div>
+  <h3 style="font-size:20px;margin:24px 0 10px">Your additions</h3>
+  <div class="mine-list" id="mineList"></div>
+</section>
+
+<style>
+.ts{width:100%;border-collapse:collapse;font-size:15px}
+.ts th,.ts td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ts th{font-size:13px;color:var(--mut);font-weight:600}
+.ts .nm{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ts tfoot td{font-weight:700;border-bottom:0}
+.ts input[type=number]{width:6.5em;text-align:right}
+.ts tr.late td{background:light-dark(#fdeceb,#3a1a1a)}
+.inc{display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:14px;cursor:pointer;min-height:44px}
+.inc input{width:20px;height:20px;accent-color:var(--cob)}
+.cap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:14px 0}
+.cap .meter{flex:1 1 200px}
+@media(max-width:600px){.ts{font-size:13px}.ts th,.ts td{padding:8px 4px}.inc .lt{display:none}.ts input[type=number]{width:4.6em;padding:8px 6px}}
+</style>
+<section id="vSprint" hidden>
+  <button type="button" class="ghost back" data-back>All labs</button>
+  <h2 class="h2">Sprint planner</h2>
+  <p class="note intro">Estimate each task, choose what fits in the sprint, then run it to see how long things really took. Each round's accuracy is tracked so you can calibrate future estimates.</p>
+  <div class="bar2"><select id="spSel" aria-label="Scenario"></select></div>
+  <p id="spIntro" style="margin:0 0 10px"></p>
+  <div style="overflow-x:auto"><table class="ts"><thead><tr><th>Task</th><th>Include</th><th>Your estimate</th></tr></thead><tbody id="spRows"></tbody></table></div>
+  <div class="cap"><b id="spTot"></b><span class="meter"><i id="spBar"></i></span></div>
+  <p class="wrong" id="spMsg" style="min-height:22px;margin:0 0 8px"></p>
+  <div class="go"><button class="btn" id="spRun">Run the sprint</button><button class="ghost" id="spApply" hidden></button></div>
+  <div id="spOut" hidden style="margin-top:24px"><h3 style="font-size:22px;margin-bottom:10px">Timesheet</h3><div style="overflow-x:auto" id="spRes"></div><div id="spSum" style="margin-top:12px"></div></div>
+  <div id="spHist" style="margin-top:22px"></div>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.stage{background:#0f1424;border-radius:16px;padding:10px}
+#labSvg{display:block;width:100%;aspect-ratio:1;max-height:520px}
+#labSvg .gl{stroke:#1f2a48;stroke-width:.4}#labSvg .ax{stroke:#3b4a78;stroke-width:.8}
+#labSvg .tg{fill:none;stroke:#ffd166;stroke-width:1.2;stroke-dasharray:3 2}
+#labSvg .hs{fill:#4f7cff;stroke:#c9d6ff;stroke-width:1}#labSvg .dr{fill:#ff5a4e}#labSvg .pv{fill:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:#c9d2f2;font-size:13px;padding:8px 6px 2px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+#labStatus{margin:10px 0 0;font-size:15px}#labStatus.hit{color:var(--ok)}
+.sl{display:grid;gap:4px;margin-bottom:14px}
+.sl label{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+.sl output{font-variant-numeric:tabular-nums;color:var(--cob);font-weight:700}
+.sl input[type=range]{width:100%;height:32px;accent-color:var(--cob)}
+.mat{border-collapse:collapse;font:14px "JetBrains Mono",ui-monospace,monospace;margin:6px 0}
+.mat td{padding:4px 10px;text-align:right;border-left:2px solid var(--line)}.mat td:not(:first-child){border-left:0}
+.mat tr td:last-child{border-right:2px solid var(--line)}
+@media(max-width:760px){.lab{grid-template-columns:1fr}}
+.xp{background:var(--zone);border-radius:16px;padding:14px 18px;margin-bottom:20px}
+.xp .meter{margin-top:8px;height:10px}.xp .meter i{background:var(--acc)}
+.stg{position:relative;padding:0 0 22px 22px;border-left:4px solid var(--cob);margin-left:8px}
+.stg:last-child{border-left-color:transparent}
+.stg::before{content:"";position:absolute;left:-13px;top:2px;width:22px;height:22px;border-radius:50%;background:var(--cob);border:4px solid var(--scr)}
+.stg.locked{border-left-color:var(--line)}.stg.locked::before{background:var(--line)}
+.stgh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:10px}
+.stgh h3{font-size:20px}
+.nodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.node{display:grid;gap:4px;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--zone)}
+.node b{font-family:var(--hd);font-size:16px;line-height:1.25}
+.locked .node{opacity:.6}
+.pips{display:flex;gap:4px}.pips i{width:100%;height:8px;border-radius:4px;background:var(--line)}.pips i.on{background:var(--ok)}
+.node.lv5{border-color:var(--ok)}
+.lvn{font-weight:600;font-size:14px}
+.node .ghost{margin-top:6px;justify-self:start}
+.lvtable{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.lvtable td{padding:6px 8px;border-bottom:1px solid var(--line)}
+</style>
+<section id="vLab" hidden>
+  <button type="button" class="ghost back" data-back>All labs</button>
+  <h2 class="h2">Transformation Lab</h2>
+  <p class="note intro">Rotate, scale and translate the blue house until it sits on the dashed gold target. The matrix and the matching GLM code update as you move the sliders.</p>
+  <div class="lab">
+    <div><div class="stage"><svg id="labSvg" viewBox="-100 -100 200 200" role="img" aria-label="Grid with the house shape and the target outline"></svg>
+      <div class="legend"><span><i style="background:#4f7cff"></i>Your shape</span><span><i style="border:2px dashed #ffd166"></i>Target</span><span><i style="background:#fff;border-radius:50%;width:10px"></i>Shape's origin</span></div></div>
+      <p id="labStatus"></p></div>
+    <div>
+      <div class="sl"><label for="rR">Rotate <output id="vR"></output></label><input type="range" id="rR" min="-180" max="180" step="1" value="0"></div>
+      <div class="sl"><label for="rS">Scale <output id="vS"></output></label><input type="range" id="rS" min="0.3" max="1.8" step="0.05" value="1"></div>
+      <div class="sl"><label for="rX">Translate X <output id="vX"></output></label><input type="range" id="rX" min="-70" max="70" step="1" value="0"></div>
+      <div class="sl"><label for="rY">Translate Y <output id="vY"></output></label><input type="range" id="rY" min="-70" max="70" step="1" value="0"></div>
+      <p class="lbl">Apply order</p><div class="seg" id="sOrd2" style="margin-bottom:12px"></div>
+      <label class="inc"><input type="checkbox" id="labShow" checked> Show target</label>
+      <div class="go" style="margin:6px 0 16px"><button type="button" class="btn" id="labNew">New target</button><button type="button" class="ghost" id="labReset">Reset</button></div>
+      <button type="button" class="ghost" id="labReveal" style="margin-bottom:16px"></button>
+      <p class="lbl">Model matrix (2D, homogeneous)</p><p class="note" id="labForm" style="margin:0"></p>
+      <table class="mat" id="labMat" aria-label="Model matrix"></table>
+      <p class="lbl" style="margin-top:12px">Same transform in C++ with GLM</p>
+      <pre class="code" id="labCode" style="font-size:12.5px"></pre>
+      <p class="note">Each GLM call multiplies on the right, so the last line is applied to the vertex first. Switch the apply order to see why order matters.</p>
+    </div>
+  </div>
+</section>
+
+<section id="vMap" hidden>
+  <h2 class="h2 wmh2">World map</h2>
+  <div class="wmframe" id="wmFrame">
+    <div class="wmbanner"><b>World Map</b><div class="kv" id="wmSum"></div></div>
+    <div class="wmscroll" id="wmScroll"><div class="wmmap" id="wmMap"></div></div>
+    <aside class="wmpanel" id="wmPanel" aria-live="polite"></aside>
+  </div>
+  <p class="note wmhint">Plant your banner in every land: clear Scout, Training and the boss in each subject, then storm the region gate to open the next region. Free practice and labs are never locked.</p>
+</section>
+<section id="vTree" hidden>
+  <h2 class="h2">Skill tree</h2>
+  <p class="note intro">Five stages, from programming foundations to engineering practice. Each world levels up as you master its questions, vocabulary, bug hunts and puzzles. Reaching Recognition in every world of a stage unlocks the next one.</p>
+  <div class="xp"><div id="xpTxt"></div><span class="meter"><i id="xpBar"></i></span><p class="note" style="margin:6px 0 0">XP rewards learning that sticks: full XP the first time you answer an item correctly, more for reviews on later days, bonuses for each new mastery step, and none for repeating an item the same day.</p></div>
+  <div id="tree"></div>
+  <div class="daily bossb" style="margin-top:8px"><div><h3>Final boss</h3><p>Combine every stage in one ten-step project. Win to earn 500 XP.</p></div><button class="btn" id="bBoss2">Fight the boss</button></div>
+  <details style="margin-top:10px"><summary class="lbl" style="cursor:pointer">How mastery and levels work</summary>
+  <p class="note" style="margin:10px 0 6px">Every question, term and puzzle has its own mastery status. A single lucky answer is not mastery: items climb as you get them right again on different days, and a new miss sends them back to Learning until you prove them again.</p>
+  <table class="lvtable">
+    <tr><td><span class="stchip s0">Undiscovered</span></td><td>Never attempted</td></tr>
+    <tr><td><span class="stchip s1">Discovered</span></td><td>Attempted, not yet answered correctly</td></tr>
+    <tr><td><span class="stchip s2">Learning</span></td><td>Answered correctly</td></tr>
+    <tr><td><span class="stchip s3">Practiced</span></td><td>Correct on two or more attempts</td></tr>
+    <tr><td><span class="stchip s4">Proficient</span></td><td>Correct on two or more different days</td></tr>
+    <tr><td><span class="stchip s5">Mastered</span></td><td>Still correct a week or more after an earlier correct answer</td></tr>
+  </table>
+  <p class="note" style="margin:14px 0 6px">A world's level comes from the mastery of everything in it: 5% progress for Recognition, 25% Understanding, 50% Application, 75% Independence and 95% Mastery. Completed lab challenges count as Proficient.</p>
+  <p class="note" style="margin:0">XP: 100 for the first correct answer to an item, 60 for a correct review that was due, 30 for another correct answer on a later day, and nothing for repeating an item on the same day. Reaching Practiced, Proficient or Mastered for the first time adds 25, 50 or 100. The final boss pays 500 XP once per day.</p>
+</details>
+</section>
+
+<style>
+.back{margin-bottom:14px}.back::before{content:"← "}
+.bossb{background:#14161f}
+.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.hubc{display:grid;gap:6px;text-align:left;border:2px solid var(--line);background:var(--zone);border-radius:16px;padding:18px;min-height:150px;align-content:start;transition:transform .15s,border-color .15s}
+.hubc:hover{transform:translateY(-3px);border-color:var(--cob)}
+.hubc b{font-family:var(--hd);font-size:20px}.hubc span{color:var(--mut);font-size:14px;line-height:1.45}.hubc small{font-weight:700;color:var(--cob);margin-top:4px}
+.hubc.boss{background:#14161f;color:#fff;border-color:#14161f}.hubc.boss span{color:#c9d2f2}.hubc.boss small{color:#ff8a7e}
+#hBoss{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.bhp{display:inline-block;width:90px;height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bhp i{display:block;height:100%;background:var(--acc)}
+.cbw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+#cbEd{font:14px/1.55 "JetBrains Mono",ui-monospace,monospace;min-height:300px;background:#0f1424;color:#e6ebff;border-color:#2a3558;tab-size:2;white-space:pre;overflow-wrap:normal;overflow-x:auto}
+.tests{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.tests li{display:grid;gap:2px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+.tests li.ok{border-color:var(--ok)}.tests li.bad{border-color:var(--bad)}
+#cbLog{background:var(--zone);color:var(--ink);font-size:13px;border-radius:10px;padding:10px 12px;margin-top:10px;white-space:pre-wrap}
+@media(max-width:800px){.cbw{grid-template-columns:1fr}}
+.mmw{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:22px;align-items:start}
+.mmcode{background:#0f1424;color:#e6ebff;border-radius:12px;padding:12px 12px 12px 2.6em;margin:0;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace}
+.mmcode li{padding:3px 6px;border-radius:6px;white-space:pre-wrap}.mmcode li.dn{opacity:.45}.mmcode li.cur{background:#1d2b58;outline:2px solid #7d9bff}
+.mgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:10px 0}
+.mgrid button{position:relative;aspect-ratio:1;border:2px solid var(--line);border-radius:8px;background:var(--scr);display:grid;place-items:center;font:700 16px var(--hd);color:#fff;padding:0;min-height:36px}
+.mgrid button small{position:absolute;bottom:1px;right:4px;font:10px Inter,sans-serif;color:var(--mut)}
+.mgrid button.used small,.mgrid button.leak small{color:rgba(255,255,255,.75)}
+.mgrid button.used{border-color:transparent}
+.mgrid button.leak{background:repeating-linear-gradient(45deg,#d33a2e 0 6px,#a82a20 6px 12px);border-color:transparent}
+.mvars{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;font-weight:600}
+.mvars i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.mvars i.lk{background:#d33a2e}
+.mtask{background:var(--zone);border-radius:12px;padding:12px 14px;margin-top:6px}
+@media(max-width:760px){.mmw{grid-template-columns:1fr}}
+.doors{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.door{min-width:46px;height:56px;border-radius:12px 12px 4px 4px;border:2px solid var(--line);background:var(--zone);font-weight:700;padding:0 8px}
+.door.open{background:var(--ok);color:#fff;border-color:var(--ok)}.door.cur{outline:3px solid var(--acc);outline-offset:2px}
+.door:disabled{opacity:.45;cursor:not-allowed}.door.bossd{background:#14161f;color:#fff;border-color:#14161f}.door.bossd.open{background:var(--ok)}
+.room{border:2px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,26px);background:var(--zone)}
+.lx{font-family:"JetBrains Mono",ui-monospace,monospace}.lx.big{font-size:clamp(22px,3.4vw,32px);font-weight:600;margin:4px 0 10px}
+.sws{display:flex;flex-wrap:wrap;gap:10px}
+.sw{display:grid;gap:2px;min-width:96px;border:2px solid var(--line);background:var(--scr);border-radius:14px;padding:10px 14px;text-align:center}
+.sw b{font-family:var(--hd);font-size:22px}.sw span{font-size:13px;font-weight:700;color:var(--mut)}
+.sw.on{background:var(--cob);border-color:var(--cob);color:#fff}.sw.on span{color:#dfe7ff}
+.tt{border-collapse:collapse;font:15px "JetBrains Mono",ui-monospace,monospace}.tt th,.tt td{padding:6px 14px;border-bottom:1px solid var(--line);text-align:center}
+.tv{min-width:52px;min-height:40px;border:2px solid var(--line);border-radius:10px;background:var(--scr);font:700 16px "JetBrains Mono",monospace}
+</style>
+<section id="vLabs" hidden>
+  <h2 class="h2">Labs</h2>
+  <p class="note intro">Hands-on practice modes. Lab progress also counts toward the skill tree.</p>
+  <div class="hub" id="hub"></div>
+</section>
+
+<section id="vCode" hidden>
+  <button type="button" class="ghost back" data-back>All labs</button>
+  <h2 class="h2">Code Builder</h2>
+  <p class="note intro">Write a function from scratch in JavaScript or Python and run it against the tests. Translate challenges show code in another language to rewrite. Your code runs in a locked-down sandbox with no network access, and is saved in this browser.</p>
+  <div class="bar2"><div class="seg" id="sCbL" role="group" aria-label="Language"></div><select id="cbSel" aria-label="Challenge"></select><span class="note" id="cbProg"></span></div>
+  <div class="cbw">
+    <div>
+      <div class="tag" id="cbTag"></div>
+      <h3 id="cbTitle" style="font-size:24px;margin-bottom:8px"></h3>
+      <p id="cbPrompt" style="margin:0 0 12px"></p>
+      <div id="cbSrcW"><p class="lbl" id="cbSrcL"></p><pre class="code" id="cbSrc"></pre></div>
+      <div class="go"><button type="button" class="ghost" id="cbHintB">Hint</button><button type="button" class="ghost" id="cbNext">Next challenge</button></div>
+      <p class="note" id="cbHint" hidden style="margin-top:10px"></p>
+    </div>
+    <div>
+      <textarea id="cbEd" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor"></textarea>
+      <div class="go" style="margin-top:10px"><button type="button" class="btn" id="cbRun">Run tests</button><button type="button" class="ghost" id="cbReset">Reset code</button></div>
+      <div id="cbRes" style="margin-top:12px"></div>
+      <pre id="cbLog" hidden></pre>
+    </div>
+  </div>
+</section>
+
+<section id="vMem" hidden>
+  <button type="button" class="ghost back" data-back>All labs</button>
+  <h2 class="h2">Memory Manager</h2>
+  <p class="note intro">Each square is one cell of heap memory. Run the C++ program one line at a time by allocating and freeing cells.</p>
+  <div class="bar2"><div class="seg" id="mmLv"></div><button type="button" class="ghost" id="mmRestart">Restart level</button></div>
+  <p id="mmIntro" style="margin:0 0 14px"></p>
+  <div class="mmw">
+    <div><p class="lbl">Program</p><ol class="mmcode" id="mmCode"></ol></div>
+    <div><p class="lbl">Heap</p><div class="mvars" id="mmVars"></div><div class="mgrid" id="mmGrid"></div>
+      <div class="mtask" id="mmTask"></div><p id="mmMsg" style="min-height:24px;margin:10px 0 0"></p></div>
+  </div>
+</section>
+
+<section id="vLogic" hidden>
+  <button type="button" class="ghost back" data-back>All labs</button>
+  <h2 class="h2">Logic Dungeon</h2>
+  <p class="note intro">Each door is locked by a logic puzzle. Clear a room to unlock the next. ∧ is AND, ∨ is OR, ¬ is NOT, ⊕ is XOR, → is implies, ↔ is if and only if.</p>
+  <div class="doors" id="ldDoors"></div>
+  <div class="room" id="ldRoom"></div>
+</section>
+
+<style>
+.jbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.jbar select{width:auto}
+.jmeta{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-top:4px}
+</style>
+<section id="vJournal" hidden>
+  <h2 class="h2">Mistake journal</h2>
+  <p class="note intro">Every question you miss in any mode is saved here. Answer it correctly later and it moves to Fixed. Open a card to see the answer and why.</p>
+  <div class="kv" id="jSum" style="margin-top:0"></div>
+  <div class="jbar"><select id="jc" aria-label="Topic"></select><div class="seg" id="sJst"></div></div>
+  <div class="go" style="margin-bottom:16px"><button class="btn" id="bJPlay">Practice my mistakes</button><button class="ghost" id="bJClear">Clear fixed</button></div>
+  <div class="list" id="jList"></div>
+</section>
+
+<style>
+.vzgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+.vzside{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.vzside h3{font-size:18px;margin-bottom:6px}
+.cx{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.cx th{text-align:left;color:var(--mut);font-weight:600;padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}.cx td{padding:5px 0;border-bottom:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:13px}
+.vznote{min-height:48px;margin:10px 0;font-size:15.5px}
+.vzctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.vzspeed{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)}.vzspeed input{width:90px}
+.vzstats{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:600;font-size:14px}.vzstats em{font-style:normal;color:var(--mut);font-weight:500;margin-right:4px}
+.legend{display:inline-flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-weight:500;color:var(--mut);font-size:12.5px}.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 3px 0 6px;vertical-align:-1px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:220px;padding:8px;border-radius:14px;background:rgba(6,7,22,.6);border:1px solid var(--line)}
+.barc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.barc span{font-size:11px;color:var(--mut);margin-top:4px}.barc.out{opacity:.35}
+.bar{width:100%;border-radius:6px 6px 2px 2px;background:rgba(159,180,255,.45);transition:height .2s}
+.bar.cmp,.legend .cmp{background:#7cf7ff}.bar.sw,.legend .sw{background:#ff8ad8}.bar.piv,.legend .piv{background:#ffd48a}.bar.done,.legend .done{background:#5ff2c2}
+.vzcmp{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}.vzcmp h3{font-size:18px}
+.cmpt{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}.cmpt th,.cmpt td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}.cmpt .nm{text-align:right;font-variant-numeric:tabular-nums}.cmpt .bt{width:35%}.cmpt tr.best td{color:var(--ok);font-weight:700}
+.ll{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:120px;padding:12px;border-radius:14px;background:rgba(6,7,22,.6);border:1px solid var(--line)}
+.ll .node,.detached .node{display:grid;justify-items:center;gap:2px;min-width:74px;padding:10px 8px 6px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06)}
+.ll .node b,.detached .node b{font-family:var(--hd);font-size:20px}.ll .node small,.detached .node small{font:11.5px "JetBrains Mono",monospace;color:var(--mut)}
+.ll .tags{font-size:11px;font-weight:700;color:#ffd48a;min-height:14px}
+.ll .node.cur{border-color:#7cf7ff;box-shadow:0 0 16px rgba(124,247,255,.35)}.ll .node.hl,.detached .node.new{border-color:#5ff2c2;box-shadow:0 0 16px rgba(95,242,194,.35)}.ll .node.del{border-color:#ff7d93;opacity:.6}
+.arr{color:var(--mut);font-size:18px}.nul{font:13px "JetBrains Mono",monospace;color:var(--mut)}
+.detached{flex-basis:100%;display:flex;margin-top:8px}
+.stk{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:200px;padding:12px;border-radius:14px;background:rgba(6,7,22,.6);border:1px solid var(--line);justify-content:flex-end}
+.stk.small{min-height:120px;margin-top:12px}
+.stk .cell,.qrow .cell{position:relative;min-width:84px;padding:10px 14px;border-radius:10px;text-align:center;font-family:var(--hd);font-weight:700;font-size:18px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.stk .cell.top,.qrow .cell.top{border-color:#7cf7ff;box-shadow:0 0 14px rgba(124,247,255,.3)}
+.cell small{display:block;font:600 11px Inter,sans-serif;color:#ffd48a}
+.qrow{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:14px;background:rgba(6,7,22,.6);border:1px solid var(--line);min-height:70px;align-items:center}
+.qrow.circ .cell{min-width:54px;min-height:56px;font-size:15px}.qrow.circ .cell.used{border-color:rgba(167,139,250,.6)}
+.brs{font:600 30px "JetBrains Mono",monospace;letter-spacing:6px;margin:4px 0 12px}.brs span{color:var(--mut)}.brs span.on{color:#7cf7ff}.brs span.seen{color:var(--ink)}.brs span.bad{color:var(--bad)}
+.calc{font:14px "JetBrains Mono",monospace;padding:10px 12px;border-radius:12px;background:rgba(6,7,22,.6);border:1px solid var(--line);margin-bottom:10px;overflow-x:auto}
+.htab{display:grid;gap:5px}
+.hb{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:8px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);min-height:42px}
+.hb.pick{cursor:pointer}.hb.pick:hover{border-color:#a78bfa;background:rgba(167,139,250,.12)}
+.hi{font:700 13px "JetBrains Mono",monospace;color:var(--mut)}.hv{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.hk{font:600 13.5px "JetBrains Mono",monospace;padding:3px 9px;border-radius:8px;background:rgba(159,180,255,.15)}.hk.on{background:var(--holo);color:var(--dark-ink)}.harr{color:var(--mut)}
+.hb.look{border-color:#7cf7ff}.hb.busy{border-color:#ff8ad8;background:rgba(255,138,216,.08)}.hb.put{border-color:#5ff2c2;background:rgba(95,242,194,.08)}
+.bstw{overflow-x:auto;padding:8px;border-radius:14px;background:rgba(6,7,22,.6);border:1px solid var(--line)}
+svg.bst{display:block;min-width:300px;width:100%;max-height:420px}
+svg.bst line{stroke:rgba(255,255,255,.22);stroke-width:2}svg.bst line.on{stroke:#7cf7ff}
+svg.bst .bn circle{fill:#1a1c44;stroke:rgba(159,180,255,.6);stroke-width:2}svg.bst .bn text{fill:#f1f2ff;font:700 14px Inter,sans-serif;text-anchor:middle}
+svg.bst .bn{cursor:pointer}svg.bst .bn.path circle{stroke:#7cf7ff}svg.bst .bn.cur circle{stroke:#ff8ad8;fill:#3a1b4a}svg.bst .bn.vis circle{fill:#123a33;stroke:#5ff2c2}svg.bst .bn.found circle{fill:#5ff2c2;stroke:#5ff2c2}svg.bst .bn.found text{fill:#14122b}
+@media(max-width:800px){.vzgrid{grid-template-columns:1fr}.bars{height:170px}}
+.clw,.njw{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+.njw{margin-top:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+svg.circ,svg.net{display:block;width:100%;height:auto}
+svg.circ .w{fill:none;stroke-width:3}.w.off{stroke:rgba(255,255,255,.18)}.w.on{stroke:#7cf7ff;filter:drop-shadow(0 0 4px rgba(124,247,255,.7))}.w.unk{stroke:rgba(255,212,138,.5);stroke-dasharray:5 5}
+svg.circ text{fill:#f1f2ff;font:700 14px Inter,sans-serif;text-anchor:middle}svg.circ text.lab{fill:#c9d2f2;font-size:13px;font-weight:600}
+svg.circ .cin circle,svg.circ .cout circle{fill:#1a1c44;stroke:rgba(159,180,255,.6);stroke-width:2}svg.circ .cin{cursor:pointer}
+svg.circ .cin.on circle,svg.circ .cout.on circle{fill:#7cf7ff;stroke:#7cf7ff}svg.circ .cin.on text:not(.lab),svg.circ .cout.on text:not(.lab){fill:#14122b}
+svg.circ .gate rect{fill:#1d1f4a;stroke:rgba(167,139,250,.7);stroke-width:2}svg.circ .gate.slot rect{stroke-dasharray:6 4;stroke:#ffd48a}svg.circ .gate.on rect{fill:#2a2a66}
+.slots{display:flex;flex-wrap:wrap;gap:10px}.slots label{display:grid;gap:4px;font-weight:700;font-size:14px}.slots select{min-width:120px}
+table.tt.cl td,table.tt.cl th{padding:5px 10px}table.tt.cl tr.okr td{color:var(--ok)}table.tt.cl tr.badr td{color:var(--bad);background:rgba(255,125,147,.08)}table.tt.cl tr.now td{outline:1px solid rgba(124,247,255,.5)}
+svg.net line{stroke:rgba(255,255,255,.2);stroke-width:3}svg.net line.on{stroke:#a78bfa}
+svg.net .nn rect{fill:#1a1c44;stroke:rgba(159,180,255,.45);stroke-width:1.5}svg.net .nn.on rect{stroke:#a78bfa;fill:#24225a}
+svg.net text{fill:#f1f2ff;font:700 12.5px Inter,sans-serif;text-anchor:middle}svg.net text.sub{fill:#aab0d8;font-weight:500;font-size:11px}
+svg.net .pkt circle{fill:#7cf7ff;stroke:#fff;stroke-width:2}svg.net .pkt.dns circle{fill:#ffd48a}svg.net .pkt.tcp circle{fill:#7cf7ff}svg.net .pkt.tls circle,svg.net .pkt.http circle{fill:#ff8ad8}svg.net .pkt.udp circle{fill:#5ff2c2}svg.net .pkt.icmp circle{fill:#c7b5ff}
+svg.net .pkt text{font-size:12px;fill:#fff;paint-order:stroke;stroke:#0b0c22;stroke-width:4}svg.net .x{fill:#ff7d93;font:800 30px Inter,sans-serif}
+.layers .ly{border-radius:12px;padding:8px 10px 10px;margin-top:6px;border:1px solid var(--line)}
+.layers b{display:block;font-size:12.5px;color:var(--mut)}.layers span{display:block;font:13px "JetBrains Mono",monospace;margin:2px 0 4px}
+.ly.link{background:rgba(124,247,255,.06)}.ly.ip{background:rgba(167,139,250,.1)}.ly.tr{background:rgba(255,138,216,.1)}.ly.app{background:rgba(255,212,138,.12)}
+@media(max-width:800px){.clw,.njw{grid-template-columns:1fr}}
+</style>
+<section id="vViz" hidden>
+  <button type="button" class="ghost back" data-back>All labs</button>
+  <h2 class="h2">Algorithm Visualizer</h2>
+  <p class="note intro">Step through each operation and watch what the data structure does. Every step is explained, and the side panel shows the time and space complexity. Predict-first challenges count toward Data structures and algorithms.</p>
+  <div class="seg" id="sVz" style="margin-bottom:16px"></div>
+  <div id="vzBody"></div>
+</section>
+<section id="vCirc" hidden>
+  <button type="button" class="ghost back" data-back>All labs</button>
+  <h2 class="h2">Circuit Lab</h2>
+  <p class="note intro">Logic gates are the hardware form of AND, OR and NOT. Challenges count toward Discrete math.</p>
+  <div class="seg" id="clSel" style="margin-bottom:14px"></div>
+  <div id="clBody"></div>
+</section>
+<section id="vNet" hidden>
+  <button type="button" class="ghost back" data-back>All labs</button>
+  <h2 class="h2">Packet Journey</h2>
+  <p class="note intro">Follow real-world network traffic one hop at a time. Answer each checkpoint to earn Networking credit. Addresses use reserved documentation ranges.</p>
+  <div class="seg" id="njSel" style="margin-bottom:14px"></div>
+  <div id="njBody"></div>
+</section>
+
+</div></div></main>
+
+<style>
+.about{position:relative;z-index:2;max-width:1100px;margin:0 auto 40px;padding:0 max(4vw,16px)}
+.about details{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
+.about summary{cursor:pointer;font-weight:700;min-height:28px}
+.about h3{font-size:17px;margin:16px 0 6px}
+.about p,.about li{color:var(--mut);font-size:14.5px;line-height:1.6;margin:0 0 6px}
+.about ul{padding-left:1.2em;margin:0}
+</style>
+<footer class="about">
+  <details id="aboutBox">
+    <summary>About Synwoven, privacy and limitations</summary>
+    <h3>Why Synwoven</h3>
+    <p class="philosophy">Knowledge was never meant to exist in fragments. Every concept, every pattern and every discovery is a thread. When woven together, what we once memorized becomes something we truly understand.</p>
+    <p class="philosophy sig"><b>Synwoven</b> · What was once learned is now understood.</p>
+    <p class="note">© 2026 Andrianna Mitchell. All rights reserved. Synwoven, its content, artwork and code may not be copied, republished or reused without written permission.</p>
+    <h3>Your data</h3>
+    <ul>
+      <li>Your progress, code, added questions and mistake journal are saved only in this browser (local storage). There are no accounts, ads or analytics.</li>
+      <li>The progress code under My questions contains your saved progress. Treat it like a personal file and share it only with yourself.</li>
+      <li>When Synwoven runs inside Claude, your progress can also sync to your Claude account. That sync is private to you and is off everywhere else.</li>
+    </ul>
+    <h3>Outside services</h3>
+    <ul>
+      <li>Fonts load from Google Fonts, so Google receives your IP address when the page loads. The game still works if fonts are blocked.</li>
+      <li>The Python runtime (Pyodide, about 10 MB) downloads from the jsDelivr CDN only when you first choose Python in Code Builder.</li>
+    </ul>
+    <h3>Known limitations</h3>
+    <ul>
+      <li>Code Builder runs your code inside an isolated, sandboxed frame with its own blank origin: it cannot reach your saved progress or this page, network access is blocked, and every run has a time limit. If a host blocks that frame, a locked-down worker in this page is used instead. No browser sandbox is perfect, so only run code you wrote or trust.</li>
+      <li>Your answers, XP and progress are stored in your browser, so they are for your own learning. They are not proof of a score or a certificate.</li>
+      <li>Code Builder runs JavaScript and Python. C++ and Java appear in questions and translation challenges but cannot be run here.</li>
+      <li>Clearing your browser data erases local progress. Copy your progress code first if you want a backup.</li>
+      <li>If the app ever looks out of date or broken after an update, <button type="button" class="linkish" id="bResetCache">reset the offline copy</button>. Your progress is kept.</li>
+      <li>Questions are written for review and practice and can contain mistakes. If you spot one, please report it to the project. Security issues can be reported privately as described in SECURITY.md.</li>
+    </ul>
+  </details>
+</footer>
+
+<link rel="stylesheet" href="theme.css">
+<script src="engine/util.js"></script>
+<script src="engine/srs.js"></script>
+<script src="engine/mastery.js"></script>
+<script src="engine/puzzles.js"></script>
+<script src="engine/progress.js"></script>
+<script src="engine/algorithms.js"></script>
+<script src="engine/circuits.js"></script>
+<script src="engine/world.js"></script>
+<script src="engine/grader.js"></script>
+<script src="data/questions.js"></script>
+<script src="data/vocabulary.js"></script>
+<script src="data/practice.js"></script>
+<script src="data/interview.js"></script>
+<script src="data/labs.js"></script>
+<script src="data/legacy-ids.js"></script>
+<script src="data/sims.js"></script>
+<script src="data/world.js"></script>
+<script src="ui/core.js"></script>
+<script src="services/storage.js"></script>
+<script src="ui/content.js"></script>
+<script src="ui/play.js"></script>
+<script src="ui/study.js"></script>
+<script src="games/sprintPlanner.js"></script>
+<script src="games/transformationLab.js"></script>
+<script src="ui/skillTree.js"></script>
+<script src="games/labsHub.js"></script>
+<script src="games/codeBuilder.js"></script>
+<script src="games/memoryManager.js"></script>
+<script src="games/logicDungeon.js"></script>
+<script src="games/algoViz.js"></script>
+<script src="games/circuitLab.js"></script>
+<script src="games/packetJourney.js"></script>
+<script src="games/boss.js"></script>
+<script src="ui/worldMap.js"></script>
+<script src="ui/roadScene.js"></script>
+<script src="ui/journal.js"></script>
+<script src="services/sync.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

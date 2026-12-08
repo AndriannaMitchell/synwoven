@@ -1,0 +1,42 @@
+Synwoven
+Copyright (c) 2026 Andrianna Mitchell. All rights reserved.
+
+This repository and everything in it (source code, content, questions, artwork, icons, design and documentation,
+together "the Work") is the property of Andrianna Mitchell and is protected by copyright law.
+
+PERMITTED USE
+
+You may, free of charge:
+  1. Use the published Synwoven application for your own learning.
+  2. View, read and study the source code for your own personal, non-commercial education.
+  3. Fork this repository on GitHub, as allowed by GitHub's Terms of Service, only to view it or to propose
+     changes back to this project.
+
+NOT PERMITTED WITHOUT WRITTEN PERMISSION
+
+Without prior written permission from the copyright holder, you may not:
+  1. Copy, reproduce, publish, distribute, host or deploy the Work or any substantial part of it.
+  2. Modify the Work or create derivative works based on it, including other games, apps or courses.
+  3. Use the Work, in whole or in part, for any commercial purpose, including selling it or offering it as a service.
+  4. Remove or change this notice or any copyright, author or brand information in the Work.
+  5. Use the name "Synwoven", its tagline or its logo to identify any other product or project.
+  6. Use the Work, or any part of it, to train machine-learning or AI models.
+
+CONTRIBUTIONS
+
+If you submit a contribution (for example, a pull request), you agree that the copyright holder may use,
+modify and distribute it as part of the Work under these same terms.
+
+THIRD-PARTY COMPONENTS
+
+This license covers only the Work. Third-party components are not part of the Work and keep their own licenses.
+They are not bundled in this repository:
+  - Pyodide, loaded from the jsDelivr CDN when a player chooses Python (Mozilla Public License 2.0).
+  - Fonts from Google Fonts (SIL Open Font License).
+
+NO WARRANTY
+
+The Work is provided "as is", without warranty of any kind, express or implied. In no event shall the copyright
+holder be liable for any claim, damages or other liability arising from the use of the Work.
+
+For permission requests, please contact the copyright holder through her GitHub profile.

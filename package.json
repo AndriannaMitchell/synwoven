@@ -1,0 +1,21 @@
+{
+  "name": "synwoven",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Synwoven: what was once learned is now understood. A computer science learning world that runs entirely in the browser.",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:python": "node tests/python/check-python-challenges.mjs",
+    "test:e2e": "python -m pytest tests/e2e -q",
+    "serve": "python -m http.server 8000"
+  },
+  "devDependencies": {
+    "pyodide": "0.27.7"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Andrianna Mitchell"
+}
